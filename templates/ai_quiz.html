@@ -1,0 +1,623 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <span class="offoline-badge">OFFLINE AI</span>
+
+            <h1>AI Quiz Generator</h1>
+
+            <p>
+                Turn your study notes into multiple-choice questions.
+            </p>
+        </div>
+    </div>
+
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- QUIZ GENERATION FORM -->
+    <form method="POST" action="{{ url_for('ai_quiz') }}">
+
+        <div class="quiz-card">
+
+            <!-- Study Material -->
+            <div class="form-section">
+
+                <label for="material">
+                    Study Material
+                </label>
+
+                <textarea
+                    id="material"
+                    name="material"
+                    rows="12"
+                    placeholder="Paste your study notes here..."
+                    required
+                >{{ material if material else '' }}</textarea>
+
+                <p class="helper-text">
+                    Paste your notes or study material. The offline AI will
+                    automatically generate questions from it.
+                </p>
+
+            </div>
+
+
+            <!-- Subject -->
+            <div class="form-section">
+
+                <label for="subject_id">
+                    Subject
+                </label>
+
+                <select name="subject_id" id="subject_id">
+
+                    <option value="">
+                        General Study
+                    </option>
+
+                    {% for subject in subjects %}
+
+                        <option
+                            value="{{ subject.id }}"
+                            {% if selected_subject_id|string == subject.id|string %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ subject.name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Question Count -->
+            <div class="form-section">
+
+                <label>
+                    Number of Questions
+                </label>
+
+                <div class="question-count">
+
+                    <label class="count-option">
+                        <input
+                            type="radio"
+                            name="question_count"
+                            value="5"
+                            checked
+                        >
+                        <span>5 Questions</span>
+                    </label>
+
+
+                    <label class="count-option">
+                        <input
+                            type="radio"
+                            name="question_count"
+                            value="10"
+                        >
+                        <span>10 Questions</span>
+                    </label>
+
+
+                    <label class="count-option">
+                        <input
+                            type="radio"
+                            name="question_count"
+                            value="15"
+                        >
+                        <span>15 Questions</span>
+                    </label>
+
+                </div>
+
+            </div>
+
+
+            <!-- Generate Button -->
+            <button
+                type="submit"
+                class="primary-button"
+            >
+                🧠 Generate Quiz
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- GENERATED QUIZ -->
+    {% if questions %}
+
+    <form
+        method="POST"
+        action="{{ url_for('submit_quiz') }}"
+    >
+
+        <div class="quiz-card">
+
+            <div class="quiz-title">
+                <span>📝</span>
+                <div>
+                    <h2>Your Quiz</h2>
+                    <p>Choose the correct answer for each question.</p>
+                </div>
+            </div>
+
+
+            {% for question in questions %}
+
+                {% set question_index = loop.index0 %}
+
+                <div class="question-card">
+
+                    <div class="question-number">
+                        Question {{ loop.index }}
+                    </div>
+
+                    <h3>
+                        {{ question.question }}
+                    </h3>
+
+
+                    <div class="options">
+
+                        {% for option in question.options %}
+
+                            <label class="option">
+
+                                <input
+                                    type="radio"
+                                    name="question_{{ question_index }}"
+                                    value="{{ option }}"
+                                    required
+                                >
+
+                                <span>
+                                    {{ option }}
+                                </span>
+
+                            </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- Keep generated questions in session -->
+            <input
+                type="hidden"
+                name="subject_id"
+                value="{{ selected_subject_id or '' }}"
+            >
+
+
+            <button
+                type="submit"
+                class="primary-button"
+            >
+                ✅ Submit Quiz
+            </button>
+
+        </div>
+
+    </form>
+
+    {% endif %}
+
+
+    <!-- RESULT -->
+    {% if result %}
+
+    <div class="result-card">
+
+        <div class="result-icon">
+            🎯
+        </div>
+
+        <h2>Quiz Completed!</h2>
+
+        <div class="score">
+            {{ result.score }} / {{ result.total }}
+        </div>
+
+        <p>
+            You scored
+            <strong>{{ result.percentage }}%</strong>
+        </p>
+
+        {% if result.percentage >= 80 %}
+
+            <div class="result-message strong">
+                Excellent! Keep up the great work. 🔥
+            </div>
+
+        {% elif result.percentage >= 60 %}
+
+            <div class="result-message good">
+                Good work! A little more revision can improve your score. 👍
+            </div>
+
+        {% else %}
+
+            <div class="result-message weak">
+                Review your study material and try the quiz again. 📚
+            </div>
+
+        {% endif %}
+
+        <a
+            href="{{ url_for('ai_quiz') }}"
+            class="secondary-button"
+        >
+            🔄 Try Another Quiz
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<style>
+
+/* Page */
+
+.page-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px;
+}
+
+
+/* Header */
+
+.page-header {
+    margin-bottom: 30px;
+}
+
+.offline-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid rgba(99,102,241,.5);
+    border-radius: 30px;
+    color: #8b8ff7;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.page-header h1 {
+    font-size: 48px;
+    margin: 22px 0 8px;
+    color: white;
+}
+
+.page-header p {
+    color: #94a3b8;
+    font-size: 20px;
+}
+
+
+/* Alerts */
+
+.alert {
+    padding: 18px 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+.alert.error,
+.alert.danger {
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.5);
+    color: #fca5a5;
+}
+
+.alert.success {
+    background: rgba(34,197,94,.12);
+    border: 1px solid rgba(34,197,94,.5);
+    color: #86efac;
+}
+
+
+/* Cards */
+
+.quiz-card {
+    background: rgba(17,24,39,.85);
+    border: 1px solid #293244;
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 30px;
+}
+
+
+/* Form */
+
+.form-section {
+    margin-bottom: 28px;
+}
+
+.form-section label {
+    display: block;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+textarea,
+select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0b0f19;
+    border: 1px solid #30394b;
+    border-radius: 14px;
+    color: white;
+    padding: 18px;
+    font-size: 16px;
+    outline: none;
+}
+
+textarea {
+    min-height: 300px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+textarea:focus,
+select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+}
+
+.helper-text {
+    color: #64748b;
+    margin-top: 8px;
+}
+
+
+/* Question Count */
+
+.question-count {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.count-option {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    background: #0b0f19;
+    border: 1px solid #30394b;
+    padding: 14px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.count-option:hover {
+    border-color: #6366f1;
+}
+
+.count-option input {
+    accent-color: #6366f1;
+}
+
+
+/* Button */
+
+.primary-button {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 17px;
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.primary-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(99,102,241,.25);
+}
+
+
+/* Quiz title */
+
+.quiz-title {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.quiz-title span {
+    font-size: 35px;
+}
+
+.quiz-title h2 {
+    margin: 0;
+    color: white;
+}
+
+.quiz-title p {
+    margin: 5px 0 0;
+    color: #94a3b8;
+}
+
+
+/* Question */
+
+.question-card {
+    background: #0b0f19;
+    border: 1px solid #293244;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.question-number {
+    color: #818cf8;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.question-card h3 {
+    color: white;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+
+/* Options */
+
+.options {
+    display: grid;
+    gap: 12px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: #111827;
+    border: 1px solid #293244;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #dbeafe;
+}
+
+.option:hover {
+    border-color: #6366f1;
+    background: #151b2a;
+}
+
+.option input {
+    accent-color: #6366f1;
+}
+
+
+/* Result */
+
+.result-card {
+    text-align: center;
+    background: rgba(17,24,39,.9);
+    border: 1px solid #293244;
+    border-radius: 20px;
+    padding: 40px;
+}
+
+.result-icon {
+    font-size: 50px;
+}
+
+.result-card h2 {
+    color: white;
+}
+
+.score {
+    font-size: 55px;
+    font-weight: 800;
+    color: #818cf8;
+    margin: 20px 0;
+}
+
+.result-card p {
+    color: #94a3b8;
+    font-size: 18px;
+}
+
+.result-card strong {
+    color: white;
+}
+
+.result-message {
+    margin: 25px auto;
+    max-width: 600px;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.result-message.strong {
+    background: rgba(34,197,94,.12);
+    color: #86efac;
+}
+
+.result-message.good {
+    background: rgba(234,179,8,.12);
+    color: #fde68a;
+}
+
+.result-message.weak {
+    background: rgba(239,68,68,.12);
+    color: #fca5a5;
+}
+
+.secondary-button {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 13px 22px;
+    border: 1px solid #4f46e5;
+    border-radius: 12px;
+    color: #a5b4fc;
+    text-decoration: none;
+}
+
+
+/* Mobile */
+
+@media (max-width: 700px) {
+
+    .page-container {
+        padding: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 35px;
+    }
+
+    .quiz-card {
+        padding: 20px;
+    }
+
+}
+
+</style>
+
+{% endblock %}

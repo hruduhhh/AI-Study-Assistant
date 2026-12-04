@@ -1,0 +1,1944 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard-app">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="dashboard-sidebar">
+
+        <div class="dashboard-brand">
+
+            <div class="dashboard-logo">
+                ✦
+            </div>
+
+            <div>
+                <h2>StudyAI</h2>
+                <span>Student Assistant</span>
+            </div>
+
+        </div>
+
+
+        <nav class="dashboard-nav">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="active">
+                <span>⌂</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('ai_study') }}">
+                <span>✦</span>
+                AI Assistant
+            </a>
+
+            <a href="{{ url_for('ai_quiz') }}">
+                <span>✓</span>
+                AI Quiz
+            </a>
+
+            <a href="{{ url_for('flashcards') }}">
+                <span>▣</span>
+                Flashcards
+            </a>
+
+            <a href="{{ url_for('analytics') }}">
+                <span>◈</span>
+                Analytics
+            </a>
+
+            <a href="{{ url_for('study_planner') }}">
+                <span>📅</span>
+                Study Planner
+            </a>
+
+            <a href="{{ url_for('subjects') }}">
+                <span>▤</span>
+                Subjects
+            </a>
+
+            <a href="{{ url_for('notes') }}">
+                <span>📝</span>
+                My Notes
+            </a>
+
+        </nav>
+
+
+        <div class="dashboard-sidebar-bottom">
+
+            <a href="{{ url_for('logout') }}">
+                <span>↪</span>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="dashboard-main">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <header class="dashboard-header">
+
+            <div>
+
+                <p class="dashboard-eyebrow">
+                    STUDENT WORKSPACE
+                </p>
+
+                <h1>
+                    Welcome back,
+                    {{ session["user_name"] }} 👋
+                </h1>
+
+                <p>
+                    Continue learning and keep improving
+                    your knowledge.
+                </p>
+
+            </div>
+
+
+            <div class="header-user">
+
+                <div class="header-avatar">
+
+                    {{ session["user_name"][0]|upper }}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        {{ session["user_name"] }}
+                    </strong>
+
+                    <span>
+                        Student
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =================================================
+             QUICK ACTIONS
+        ================================================== -->
+
+        <section class="quick-actions">
+
+            <a href="{{ url_for('ai_study') }}"
+               class="quick-card">
+
+                <div class="quick-icon purple">
+                    ✦
+                </div>
+
+                <div>
+
+                    <strong>
+                        AI Assistant
+                    </strong>
+
+                    <span>
+                        Summarize your notes
+                    </span>
+
+                </div>
+
+                <b>→</b>
+
+            </a>
+
+
+            <a href="{{ url_for('ai_quiz') }}"
+               class="quick-card">
+
+                <div class="quick-icon blue">
+                    ✓
+                </div>
+
+                <div>
+
+                    <strong>
+                        Take a Quiz
+                    </strong>
+
+                    <span>
+                        Test your knowledge
+                    </span>
+
+                </div>
+
+                <b>→</b>
+
+            </a>
+
+
+            <a href="{{ url_for('flashcards') }}"
+               class="quick-card">
+
+                <div class="quick-icon pink">
+                    ▣
+                </div>
+
+                <div>
+
+                    <strong>
+                        Flashcards
+                    </strong>
+
+                    <span>
+                        Revise important topics
+                    </span>
+
+                </div>
+
+                <b>→</b>
+
+            </a>
+
+
+            <a href="{{ url_for('study_planner') }}"
+               class="quick-card">
+
+                <div class="quick-icon green">
+                    📅
+                </div>
+
+                <div>
+
+                    <strong>
+                        Study Planner
+                    </strong>
+
+                    <span>
+                        Smart revision plan
+                    </span>
+
+                </div>
+
+                <b>→</b>
+
+            </a>
+
+        </section>
+
+
+
+        <!-- =================================================
+             STATISTICS
+        ================================================== -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <span>
+                        Subjects
+                    </span>
+
+                    <div class="stat-icon">
+                        📚
+                    </div>
+
+                </div>
+
+                <strong>
+                    {{ subject_count }}
+                </strong>
+
+                <small>
+                    Active subjects
+                </small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <span>
+                        Notes
+                    </span>
+
+                    <div class="stat-icon">
+                        📝
+                    </div>
+
+                </div>
+
+                <strong>
+                    {{ note_count }}
+                </strong>
+
+                <small>
+                    Saved notes
+                </small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <span>
+                        Study Time
+                    </span>
+
+                    <div class="stat-icon">
+                        ⏱
+                    </div>
+
+                </div>
+
+                <strong>
+                    {{ total_hours }}h
+                </strong>
+
+                <small>
+                    {{ total_minutes }} minutes total
+                </small>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <span>
+                        Quiz Accuracy
+                    </span>
+
+                    <div class="stat-icon">
+                        🎯
+                    </div>
+
+                </div>
+
+                <strong>
+                    {{ quiz_percentage }}%
+                </strong>
+
+                <small>
+                    {{ quiz_count }} quizzes completed
+                </small>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             MAIN GRID
+        ================================================== -->
+
+        <section class="dashboard-grid">
+
+
+            <!-- =================================================
+                 SMART REVISION
+            ================================================== -->
+
+            <div class="dashboard-panel revision-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <p class="panel-eyebrow">
+                            SMART REVISION
+                        </p>
+
+                        <h2>
+                            Subjects to Review
+                        </h2>
+
+                    </div>
+
+                    <a href="{{ url_for('study_planner') }}">
+                        View Plan →
+                    </a>
+
+                </div>
+
+
+                {% if smart_revision %}
+
+                    <div class="revision-list">
+
+                        {% for item in smart_revision %}
+
+                        <div class="revision-row">
+
+                            <div class="revision-subject-icon
+                                {{ item.priority_class }}">
+
+                                {% if item.priority_class == "high" %}
+                                    !
+                                {% elif item.priority_class == "medium" %}
+                                    ↑
+                                {% elif item.priority_class == "strong" %}
+                                    ✓
+                                {% else %}
+                                    +
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="revision-subject">
+
+                                <strong>
+                                    {{ item.subject_name }}
+                                </strong>
+
+                                {% if item.total > 0 %}
+
+                                    <span>
+                                        {{ item.score }}/{{ item.total }}
+                                        correct
+                                    </span>
+
+                                {% else %}
+
+                                    <span>
+                                        No quiz yet
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="revision-score">
+
+                                {% if item.total > 0 %}
+
+                                    <strong>
+                                        {{ item.percentage }}%
+                                    </strong>
+
+                                {% else %}
+
+                                    <strong>
+                                        —
+                                    </strong>
+
+                                {% endif %}
+
+                                <span class="
+                                    revision-priority
+                                    {{ item.priority_class }}
+                                ">
+                                    {{ item.priority }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-small">
+
+                        <span>📚</span>
+
+                        <p>
+                            Add subjects to start
+                            your study plan.
+                        </p>
+
+                        <a href="{{ url_for('subjects') }}">
+                            Add Subject
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+
+            <!-- =================================================
+                 TASKS
+            ================================================== -->
+
+            <div class="dashboard-panel tasks-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <p class="panel-eyebrow">
+                            PRODUCTIVITY
+                        </p>
+
+                        <h2>
+                            Today's Tasks
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    action="{{ url_for('add_task') }}"
+                    method="POST"
+                    class="task-form"
+                >
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Add a study task..."
+                        required
+                    >
+
+                    <button type="submit">
+                        +
+                    </button>
+
+                </form>
+
+
+                <div class="task-list">
+
+                    {% if tasks %}
+
+                        {% for task in tasks %}
+
+                        <div class="task-row">
+
+                            <form
+                                action="{{ url_for(
+                                    'complete_task',
+                                    task_id=task.id
+                                ) }}"
+                                method="POST"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="
+                                    task-check
+                                    {% if task.completed %}
+                                        checked
+                                    {% endif %}
+                                    "
+                                >
+
+                                    {% if task.completed %}
+                                        ✓
+                                    {% endif %}
+
+                                </button>
+
+                            </form>
+
+
+                            <span class="
+                                task-title
+                                {% if task.completed %}
+                                    completed
+                                {% endif %}
+                            ">
+
+                                {{ task.title }}
+
+                            </span>
+
+
+                            <form
+                                action="{{ url_for(
+                                    'delete_task',
+                                    task_id=task.id
+                                ) }}"
+                                method="POST"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="task-delete"
+                                >
+                                    ×
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="empty-task">
+
+                            <span>
+                                ✓
+                            </span>
+
+                            <p>
+                                No tasks yet.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             RECENT NOTES
+        ================================================== -->
+
+        <section class="dashboard-panel full-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <p class="panel-eyebrow">
+                        KNOWLEDGE
+                    </p>
+
+                    <h2>
+                        Recent Notes
+                    </h2>
+
+                </div>
+
+                <a href="{{ url_for('notes') }}">
+                    View All →
+                </a>
+
+            </div>
+
+
+            {% if recent_notes %}
+
+            <div class="notes-grid">
+
+                {% for note in recent_notes %}
+
+                <div class="note-preview">
+
+                    <div class="note-preview-top">
+
+                        <span>
+                            {{ note.subject_name or "General" }}
+                        </span>
+
+                        <small>
+                            {{ note.created_at }}
+                        </small>
+
+                    </div>
+
+                    <h3>
+                        {{ note.title }}
+                    </h3>
+
+                    <p>
+                        {{ note.content[:130] }}
+                        {% if note.content|length > 130 %}
+                            ...
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-wide">
+
+                <span>📝</span>
+
+                <h3>
+                    No notes yet
+                </h3>
+
+                <p>
+                    Create your first study note.
+                </p>
+
+                <a href="{{ url_for('notes') }}">
+                    Create Note
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- =================================================
+             QUIZ PERFORMANCE
+        ================================================== -->
+
+        <section class="dashboard-panel full-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <p class="panel-eyebrow">
+                        PERFORMANCE
+                    </p>
+
+                    <h2>
+                        Recent Quiz Results
+                    </h2>
+
+                </div>
+
+                <a href="{{ url_for('analytics') }}">
+                    Analytics →
+                </a>
+
+            </div>
+
+
+            {% if recent_quizzes %}
+
+            <div class="quiz-table">
+
+                <div class="quiz-table-header">
+
+                    <span>
+                        Subject
+                    </span>
+
+                    <span>
+                        Score
+                    </span>
+
+                    <span>
+                        Accuracy
+                    </span>
+
+                    <span>
+                        Date
+                    </span>
+
+                </div>
+
+
+                {% for quiz in recent_quizzes %}
+
+                <div class="quiz-table-row">
+
+                    <span class="quiz-subject">
+
+                        {{ quiz.subject_name or "General" }}
+
+                    </span>
+
+
+                    <span>
+
+                        {{ quiz.score }}
+                        /
+                        {{ quiz.total_questions }}
+
+                    </span>
+
+
+                    <span>
+
+                        {% if quiz.total_questions > 0 %}
+
+                            {{ (
+                                quiz.score /
+                                quiz.total_questions *
+                                100
+                            )|round|int }}%
+
+                        {% else %}
+
+                            0%
+
+                        {% endif %}
+
+                    </span>
+
+
+                    <span class="quiz-date">
+
+                        {{ quiz.created_at }}
+
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-wide">
+
+                <span>🎯</span>
+
+                <h3>
+                    No quiz results yet
+                </h3>
+
+                <p>
+                    Take your first AI-generated quiz.
+                </p>
+
+                <a href="{{ url_for('ai_quiz') }}">
+                    Start Quiz
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <!-- =================================================
+             FOCUS TIMER
+        ================================================== -->
+
+        <section class="focus-card">
+
+            <div class="focus-content">
+
+                <p class="panel-eyebrow">
+                    FOCUS MODE
+                </p>
+
+                <h2>
+                    Ready to study?
+                </h2>
+
+                <p>
+                    Start a focused study session and
+                    track your learning time.
+                </p>
+
+                <div class="timer-buttons">
+
+                    <button
+                        type="button"
+                        onclick="startFocusTimer(25)"
+                    >
+                        25 min
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="startFocusTimer(45)"
+                    >
+                        45 min
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="startFocusTimer(60)"
+                    >
+                        60 min
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="timer-display">
+
+                <span id="timerMinutes">
+                    25
+                </span>
+
+                <small>
+                    :00
+                </small>
+
+                <div id="timerStatus">
+                    Ready
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- =========================================================
+     DASHBOARD CSS
+========================================================== -->
+
+<style>
+
+.dashboard-app {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            circle at 80% 0%,
+            rgba(99,102,241,0.10),
+            transparent 35%
+        ),
+        #080b14;
+    color: white;
+}
+
+
+/* SIDEBAR */
+
+.dashboard-sidebar {
+    width: 250px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    padding: 25px 18px;
+    background: rgba(10,13,24,0.97);
+    border-right: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+}
+
+
+.dashboard-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 30px;
+}
+
+
+.dashboard-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+    font-size: 21px;
+}
+
+
+.dashboard-brand h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+
+.dashboard-brand span {
+    color: #737b8f;
+    font-size: 11px;
+}
+
+
+.dashboard-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+
+.dashboard-nav a,
+.dashboard-sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    color: #9299aa;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+
+.dashboard-nav a:hover,
+.dashboard-sidebar-bottom a:hover {
+    color: white;
+    background: rgba(255,255,255,0.05);
+}
+
+
+.dashboard-nav a.active {
+    color: white;
+    background: rgba(99,102,241,0.17);
+}
+
+
+.dashboard-sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 15px;
+}
+
+
+/* MAIN */
+
+.dashboard-main {
+    margin-left: 250px;
+    padding: 42px;
+    max-width: 1500px;
+}
+
+
+/* HEADER */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+
+.dashboard-eyebrow,
+.panel-eyebrow {
+    color: #818cf8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin: 0 0 8px;
+}
+
+
+.dashboard-header h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+
+.dashboard-header p:not(.dashboard-eyebrow) {
+    margin: 0;
+    color: #858da0;
+    font-size: 13px;
+}
+
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+
+.header-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #8b5cf6
+    );
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+}
+
+
+.header-user strong {
+    display: block;
+    font-size: 13px;
+}
+
+
+.header-user span {
+    display: block;
+    color: #6d7588;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+
+/* QUICK ACTIONS */
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+
+.quick-card {
+    text-decoration: none;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(17,21,35,0.75);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: 0.2s;
+}
+
+
+.quick-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99,102,241,0.25);
+}
+
+
+.quick-card > div:nth-child(2) {
+    flex: 1;
+}
+
+
+.quick-card strong {
+    display: block;
+    font-size: 12px;
+}
+
+
+.quick-card span {
+    display: block;
+    color: #70788b;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+
+.quick-card b {
+    color: #626a7c;
+}
+
+
+.quick-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.quick-icon.purple {
+    background: rgba(139,92,246,0.13);
+}
+
+
+.quick-icon.blue {
+    background: rgba(59,130,246,0.13);
+}
+
+
+.quick-icon.pink {
+    background: rgba(236,72,153,0.13);
+}
+
+
+.quick-icon.green {
+    background: rgba(34,197,94,0.13);
+}
+
+
+/* STATS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+
+.stat-card {
+    padding: 19px;
+    border-radius: 15px;
+    background: rgba(17,21,35,0.76);
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+.stat-top span {
+    color: #747c8e;
+    font-size: 11px;
+}
+
+
+.stat-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    background: rgba(99,102,241,0.09);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 13px;
+}
+
+
+.stat-card > strong {
+    display: block;
+    font-size: 26px;
+    margin-top: 14px;
+}
+
+
+.stat-card small {
+    color: #626a7d;
+    font-size: 10px;
+}
+
+
+/* GRID */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+
+.dashboard-panel {
+    padding: 22px;
+    border-radius: 16px;
+    background: rgba(17,21,35,0.75);
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+
+.full-panel {
+    margin-bottom: 15px;
+}
+
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+
+.panel-header a {
+    color: #818cf8;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+
+/* REVISION */
+
+.revision-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+
+.revision-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px;
+    border-radius: 11px;
+    background: rgba(255,255,255,0.025);
+}
+
+
+.revision-subject-icon {
+    width: 33px;
+    height: 33px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+}
+
+
+.revision-subject-icon.high {
+    background: rgba(239,68,68,0.12);
+    color: #fca5a5;
+}
+
+
+.revision-subject-icon.medium {
+    background: rgba(245,158,11,0.12);
+    color: #fcd34d;
+}
+
+
+.revision-subject-icon.normal {
+    background: rgba(99,102,241,0.12);
+    color: #a5b4fc;
+}
+
+
+.revision-subject-icon.strong {
+    background: rgba(34,197,94,0.12);
+    color: #86efac;
+}
+
+
+.revision-subject-icon.new {
+    background: rgba(148,163,184,0.10);
+    color: #cbd5e1;
+}
+
+
+.revision-subject {
+    flex: 1;
+}
+
+
+.revision-subject strong {
+    display: block;
+    font-size: 12px;
+}
+
+
+.revision-subject span {
+    display: block;
+    color: #656d80;
+    font-size: 9px;
+    margin-top: 3px;
+}
+
+
+.revision-score {
+    text-align: right;
+}
+
+
+.revision-score > strong {
+    display: block;
+    font-size: 13px;
+}
+
+
+.revision-priority {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+
+.revision-priority.high {
+    color: #fca5a5;
+}
+
+
+.revision-priority.medium {
+    color: #fcd34d;
+}
+
+
+.revision-priority.normal {
+    color: #a5b4fc;
+}
+
+
+.revision-priority.strong {
+    color: #86efac;
+}
+
+
+.revision-priority.new {
+    color: #cbd5e1;
+}
+
+
+/* TASKS */
+
+.task-form {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+
+.task-form input {
+    flex: 1;
+    min-width: 0;
+    background: #0c101c;
+    border: 1px solid rgba(255,255,255,0.07);
+    color: white;
+    border-radius: 9px;
+    padding: 10px 11px;
+    outline: none;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+
+.task-form button {
+    width: 37px;
+    border: 0;
+    border-radius: 9px;
+    background: #6366f1;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+
+.task-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 0;
+}
+
+
+.task-row form:first-child {
+    display: flex;
+}
+
+
+.task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid #3b4253;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+
+.task-check.checked {
+    background: #6366f1;
+    border-color: #6366f1;
+}
+
+
+.task-title {
+    flex: 1;
+    color: #b9beca;
+    font-size: 11px;
+}
+
+
+.task-title.completed {
+    color: #555d70;
+    text-decoration: line-through;
+}
+
+
+.task-delete {
+    border: 0;
+    background: transparent;
+    color: #525a6c;
+    cursor: pointer;
+}
+
+
+.empty-task {
+    text-align: center;
+    padding: 25px;
+    color: #666e80;
+}
+
+
+.empty-task span {
+    font-size: 25px;
+}
+
+
+/* NOTES */
+
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+
+.note-preview {
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+
+.note-preview-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+
+.note-preview-top span {
+    color: #818cf8;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+
+.note-preview-top small {
+    color: #50586a;
+    font-size: 8px;
+}
+
+
+.note-preview h3 {
+    margin: 11px 0 7px;
+    font-size: 13px;
+}
+
+
+.note-preview p {
+    color: #727a8c;
+    font-size: 10px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+
+/* QUIZ TABLE */
+
+.quiz-table {
+    display: flex;
+    flex-direction: column;
+}
+
+
+.quiz-table-header,
+.quiz-table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 10px;
+    align-items: center;
+}
+
+
+.quiz-table-header {
+    padding: 9px 12px;
+    color: #555d70;
+    font-size: 9px;
+    text-transform: uppercase;
+}
+
+
+.quiz-table-row {
+    padding: 13px 12px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    color: #aeb4c2;
+    font-size: 11px;
+}
+
+
+.quiz-subject {
+    color: #e1e4eb;
+    font-weight: 600;
+}
+
+
+.quiz-date {
+    color: #626a7d;
+}
+
+
+/* EMPTY */
+
+.empty-small,
+.empty-wide {
+    text-align: center;
+    padding: 28px;
+    color: #737b8e;
+}
+
+
+.empty-small span,
+.empty-wide span {
+    font-size: 28px;
+}
+
+
+.empty-small p,
+.empty-wide p {
+    font-size: 11px;
+}
+
+
+.empty-small a,
+.empty-wide a {
+    color: #818cf8;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* FOCUS */
+
+.focus-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px;
+    border-radius: 17px;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(99,102,241,0.13),
+            rgba(139,92,246,0.05)
+        );
+    border: 1px solid rgba(99,102,241,0.15);
+}
+
+
+.focus-content h2 {
+    margin: 0 0 7px;
+    font-size: 20px;
+}
+
+
+.focus-content p:not(.panel-eyebrow) {
+    margin: 0;
+    color: #7f8799;
+    font-size: 11px;
+}
+
+
+.timer-buttons {
+    display: flex;
+    gap: 7px;
+    margin-top: 15px;
+}
+
+
+.timer-buttons button {
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.05);
+    color: #c4c9d5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+
+.timer-buttons button:hover {
+    background: rgba(99,102,241,0.15);
+}
+
+
+.timer-display {
+    text-align: center;
+    min-width: 150px;
+}
+
+
+.timer-display span {
+    font-size: 48px;
+    font-weight: 800;
+}
+
+
+.timer-display small {
+    font-size: 28px;
+    color: #777f91;
+}
+
+
+#timerStatus {
+    color: #818cf8;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1150px) {
+
+    .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 950px) {
+
+    .dashboard-sidebar {
+        width: 210px;
+    }
+
+    .dashboard-main {
+        margin-left: 210px;
+        padding: 25px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .notes-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .dashboard-sidebar {
+        position: relative;
+        width: auto;
+        min-height: auto;
+    }
+
+    .dashboard-main {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+    }
+
+    .header-user {
+        display: none;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .notes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-table {
+        overflow-x: auto;
+    }
+
+    .quiz-table-header,
+    .quiz-table-row {
+        min-width: 600px;
+    }
+
+    .focus-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 25px;
+    }
+
+    .timer-display {
+        align-self: center;
+    }
+
+}
+
+</style>
+
+
+
+<!-- =========================================================
+     TIMER JAVASCRIPT
+========================================================== -->
+
+<script>
+
+let timerInterval = null;
+
+let timerSeconds = 25 * 60;
+
+let timerRunning = false;
+
+
+function startFocusTimer(minutes) {
+
+    clearInterval(timerInterval);
+
+    timerSeconds = minutes * 60;
+
+    timerRunning = true;
+
+    updateTimerDisplay();
+
+    document.getElementById(
+        "timerStatus"
+    ).textContent = "Studying...";
+
+
+    timerInterval = setInterval(
+        function() {
+
+            timerSeconds--;
+
+            updateTimerDisplay();
+
+
+            if (timerSeconds <= 0) {
+
+                clearInterval(
+                    timerInterval
+                );
+
+                timerRunning = false;
+
+                document.getElementById(
+                    "timerStatus"
+                ).textContent = "Session complete! 🎉";
+
+                saveStudySession(minutes);
+
+            }
+
+        },
+        1000
+    );
+}
+
+
+function updateTimerDisplay() {
+
+    const minutes = Math.floor(
+        timerSeconds / 60
+    );
+
+    const seconds =
+        timerSeconds % 60;
+
+
+    document.getElementById(
+        "timerMinutes"
+    ).textContent =
+        String(minutes).padStart(
+            2,
+            "0"
+        );
+
+
+    document.querySelector(
+        ".timer-display small"
+    ).textContent =
+        ":" +
+        String(seconds).padStart(
+            2,
+            "0"
+        );
+}
+
+
+function saveStudySession(minutes) {
+
+    const form =
+        document.createElement("form");
+
+    form.method = "POST";
+
+    form.action =
+        "{{ url_for('study_session') }}";
+
+
+    const input =
+        document.createElement("input");
+
+    input.type = "hidden";
+
+    input.name = "duration";
+
+    input.value = minutes;
+
+
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+
+    form.submit();
+
+}
+
+</script>
+
+{% endblock %}

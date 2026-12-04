@@ -1,0 +1,407 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.planner {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+    color: #f8fafc;
+}
+
+.planner-header {
+    margin-bottom: 28px;
+}
+
+.planner-header h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.planner-header p {
+    color: #94a3b8;
+}
+
+.section-title {
+    font-size: 21px;
+    margin: 28px 0 16px;
+}
+
+.planner-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.panel, .subject-card {
+    background: #172033;
+    border: 1px solid #29364d;
+    border-radius: 16px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.panel h3 {
+    margin: 0 0 16px;
+    font-size: 19px;
+}
+
+.subject-card {
+    margin-bottom: 0;
+}
+
+.subject-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.subject-name {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.weak {
+    background: #451c27;
+    color: #fca5a5;
+}
+
+.strong {
+    background: #123b30;
+    color: #86efac;
+}
+
+.average {
+    background: #44351b;
+    color: #fcd34d;
+}
+
+.score-row {
+    display: flex;
+    justify-content: space-between;
+    color: #cbd5e1;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.progress-track {
+    height: 9px;
+    background: #303c50;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.subject-message {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.info-list {
+    display: grid;
+    gap: 10px;
+}
+
+.info-item {
+    background: #202d43;
+    border-radius: 10px;
+    padding: 14px;
+    color: #e2e8f0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.empty {
+    background: #202d43;
+    padding: 16px;
+    border-radius: 10px;
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.planner-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.planner-buttons a {
+    display: inline-block;
+    background: #6366f1;
+    color: white;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.planner-buttons a:hover {
+    background: #4f46e5;
+}
+
+@media(max-width: 750px) {
+    .planner-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .planner {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="planner">
+
+    <div class="planner-header">
+        <h1>📅 Study Planner</h1>
+        <p>Your personalized study performance and revision plan.</p>
+    </div>
+
+    <!-- SUBJECT PERFORMANCE -->
+    <h2 class="section-title">📊 Subject Performance</h2>
+
+    {% if analysis %}
+    <div class="planner-grid">
+
+        {% for subject in analysis %}
+
+        {% set percentage = subject.get('percentage', 0) | float %}
+        {% set level = subject.get('level', 'Weak') %}
+
+        <div class="subject-card">
+
+            <div class="subject-top">
+                <span class="subject-name">
+                    {{ subject.get('subject_name', 'Unknown Subject') }}
+                </span>
+
+                {% if level == 'Weak' %}
+                    <span class="status weak">Needs Revision</span>
+                {% elif level == 'Strong' %}
+                    <span class="status strong">Strong</span>
+                {% else %}
+                    <span class="status average">{{ level }}</span>
+                {% endif %}
+            </div>
+
+            <div class="score-row">
+                <span>Quiz Score</span>
+                <strong>
+                    {{ subject.get('score', 0) }}
+                    /
+                    {{ subject.get('total', 0) }}
+                </strong>
+            </div>
+
+            <div class="score-row">
+                <span>Performance</span>
+                <strong>{{ percentage }}%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     style="width: {{ [100, [0, percentage] | max] | min }}%;
+                     background:
+                     {% if level == 'Weak' %}#ef4444
+                     {% elif level == 'Strong' %}#22c55e
+                     {% else %}#f59e0b{% endif %};">
+                </div>
+            </div>
+
+            <div class="subject-message">
+                {{ subject.get('message', 'Keep practising this subject.') }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+    {% else %}
+        <div class="empty">
+            No subject analysis available yet. Add subjects and complete quizzes.
+        </div>
+    {% endif %}
+
+
+    <!-- REVISION PLAN -->
+    <h2 class="section-title">📚 Revision Plan</h2>
+
+    <div class="panel">
+
+        {% if revision_plan %}
+            <div class="info-list">
+
+                {% if revision_plan is mapping %}
+
+                    {% for key, value in revision_plan.items() %}
+                        <div class="info-item">
+                            <strong>{{ key | replace('_', ' ') | title }}</strong>
+                            <br>
+                            {% if value is string or value is number %}
+                                {{ value }}
+                            {% else %}
+                                {% if value is iterable and value is not mapping %}
+                                    {% for item in value %}
+                                        <div>• {{ item }}</div>
+                                    {% endfor %}
+                                {% else %}
+                                    {{ value | string }}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                {% else %}
+
+                    {% for item in revision_plan %}
+                        <div class="info-item">
+                            {% if item is mapping %}
+                                {% for key, value in item.items() %}
+                                    <strong>{{ key | replace('_', ' ') | title }}:</strong>
+                                    {{ value }}<br>
+                                {% endfor %}
+                            {% else %}
+                                {{ item }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                {% endif %}
+
+            </div>
+        {% else %}
+            <div class="empty">
+                Your revision plan will appear here when study data is available.
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- WEAK AND STRONG SUBJECTS -->
+    <h2 class="section-title">🎯 Subject Recommendations</h2>
+
+    <div class="planner-grid">
+
+        <div class="panel">
+            <h3>⚠️ Weak Subjects</h3>
+
+            {% if weak_subjects %}
+                <div class="info-list">
+                    {% for subject in weak_subjects %}
+                        <div class="info-item">
+                            {% if subject is mapping %}
+                                {{ subject.get('subject_name', subject.get('name', subject)) }}
+                            {% else %}
+                                {{ subject }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">
+                    No weak subjects identified.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h3>⭐ Strong Subjects</h3>
+
+            {% if strong_subjects %}
+                <div class="info-list">
+                    {% for subject in strong_subjects %}
+                        <div class="info-item">
+                            {% if subject is mapping %}
+                                {{ subject.get('subject_name', subject.get('name', subject)) }}
+                            {% else %}
+                                {{ subject }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">
+                    Complete more quizzes to identify strong subjects.
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+
+    <!-- RECOMMENDATIONS -->
+    <h2 class="section-title">💡 Smart Study Recommendations</h2>
+
+    <div class="panel">
+
+        {% if recommendations %}
+
+            <div class="info-list">
+
+                {% if recommendations is mapping %}
+
+                    {% for key, value in recommendations.items() %}
+                        <div class="info-item">
+                            <strong>{{ key | replace('_', ' ') | title }}</strong>
+                            <br>
+                            {{ value }}
+                        </div>
+                    {% endfor %}
+
+                {% else %}
+
+                    {% for recommendation in recommendations %}
+                        <div class="info-item">
+                            {% if recommendation is mapping %}
+                                {% for key, value in recommendation.items() %}
+                                    <strong>{{ key | replace('_', ' ') | title }}:</strong>
+                                    {{ value }}<br>
+                                {% endfor %}
+                            {% else %}
+                                {{ recommendation }}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+            <div class="empty">
+                Keep studying and taking quizzes to receive personalized recommendations.
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+    <div class="planner-buttons">
+        <a href="{{ url_for('dashboard') }}">← Dashboard</a>
+        <a href="{{ url_for('analytics') }}">View Analytics →</a>
+    </div>
+
+</div>
+
+{% endblock %}

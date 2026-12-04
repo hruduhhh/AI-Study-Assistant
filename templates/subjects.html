@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subjects | StudyAI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #080b14;
+            color: #f5f7ff;
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+
+            background: #0d111d;
+            border-right: 1px solid #1d2435;
+
+            padding: 25px 18px;
+
+            display: flex;
+            flex-direction: column;
+
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+
+            padding: 5px 14px 30px;
+
+            background: linear-gradient(
+                135deg,
+                #8b5cf6,
+                #4f46e5,
+                #38bdf8
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu-title {
+            color: #667085;
+            font-size: 11px;
+            font-weight: 700;
+
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+
+            padding: 0 14px;
+            margin-bottom: 10px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 12px 14px;
+
+            border-radius: 10px;
+
+            color: #9aa4b7;
+
+            font-size: 14px;
+            font-weight: 500;
+
+            transition: 0.25s;
+        }
+
+        .nav a:hover {
+            background: #151b2b;
+            color: white;
+            transform: translateX(2px);
+        }
+
+        .nav a.active {
+            background: linear-gradient(
+                135deg,
+                rgba(99, 102, 241, 0.22),
+                rgba(139, 92, 246, 0.12)
+            );
+
+            color: #a78bfa;
+
+            border: 1px solid rgba(139, 92, 246, 0.18);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .logout {
+            color: #f87171 !important;
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+
+            padding: 40px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 35px;
+        }
+
+        .page-title {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .page-subtitle {
+            color: #7f8ba3;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: linear-gradient(
+                135deg,
+                #6366f1,
+                #8b5cf6
+            );
+
+            font-weight: 700;
+        }
+
+        /* ================= ADD SUBJECT ================= */
+
+        .add-card {
+            background: linear-gradient(
+                145deg,
+                #101625,
+                #0c111d
+            );
+
+            border: 1px solid #1d2638;
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            margin-bottom: 30px;
+
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+
+            margin-bottom: 6px;
+        }
+
+        .card-description {
+            color: #737f96;
+            font-size: 13px;
+
+            margin-bottom: 20px;
+        }
+
+        .form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input {
+            flex: 1;
+
+            background: #080d18;
+
+            border: 1px solid #273147;
+
+            color: white;
+
+            padding: 14px 16px;
+
+            border-radius: 10px;
+
+            outline: none;
+
+            font-family: inherit;
+            font-size: 14px;
+
+            transition: 0.2s;
+        }
+
+        .input:focus {
+            border-color: #6366f1;
+
+            box-shadow:
+                0 0 0 3px rgba(99,102,241,0.12);
+        }
+
+        .input::placeholder {
+            color: #59657a;
+        }
+
+        .btn {
+            border: none;
+
+            padding: 0 22px;
+
+            border-radius: 10px;
+
+            color: white;
+
+            font-weight: 600;
+
+            font-family: inherit;
+
+            cursor: pointer;
+
+            background: linear-gradient(
+                135deg,
+                #6366f1,
+                #8b5cf6
+            );
+
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 10px 25px rgba(99,102,241,0.25);
+        }
+
+        /* ================= SUBJECT GRID ================= */
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .subject-count {
+            color: #717d93;
+            font-size: 13px;
+        }
+
+        .subjects-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fill, minmax(240px, 1fr));
+
+            gap: 18px;
+        }
+
+        .subject-card {
+            position: relative;
+
+            background: #0d1320;
+
+            border: 1px solid #1c2638;
+
+            border-radius: 16px;
+
+            padding: 22px;
+
+            min-height: 170px;
+
+            overflow: hidden;
+
+            transition: 0.3s;
+        }
+
+        .subject-card::before {
+            content: "";
+
+            position: absolute;
+
+            width: 100px;
+            height: 100px;
+
+            right: -35px;
+            top: -35px;
+
+            border-radius: 50%;
+
+            background: rgba(99,102,241,0.08);
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+
+            border-color: rgba(99,102,241,0.4);
+
+            box-shadow:
+                0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .subject-icon {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 13px;
+
+            background: linear-gradient(
+                135deg,
+                rgba(99,102,241,0.2),
+                rgba(139,92,246,0.12)
+            );
+
+            border: 1px solid rgba(139,92,246,0.2);
+
+            font-size: 21px;
+
+            margin-bottom: 18px;
+        }
+
+        .subject-name {
+            font-size: 16px;
+            font-weight: 700;
+
+            margin-bottom: 7px;
+
+            word-break: break-word;
+        }
+
+        .subject-info {
+            color: #69758b;
+            font-size: 12px;
+        }
+
+        .delete-btn {
+            position: absolute;
+
+            right: 16px;
+            bottom: 16px;
+
+            width: 32px;
+            height: 32px;
+
+            border-radius: 8px;
+
+            border: 1px solid #2a3345;
+
+            background: #111827;
+
+            color: #8994a8;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #f87171;
+
+            border-color: rgba(248,113,113,0.35);
+
+            background: rgba(248,113,113,0.08);
+        }
+
+        /* ================= EMPTY STATE ================= */
+
+        .empty {
+            text-align: center;
+
+            padding: 70px 20px;
+
+            background: #0d1320;
+
+            border: 1px dashed #283248;
+
+            border-radius: 18px;
+
+            color: #758198;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty h3 {
+            color: #d8deea;
+            font-size: 18px;
+
+            margin-bottom: 8px;
+        }
+
+        .empty p {
+            font-size: 13px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                padding: 25px;
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                position: relative;
+
+                width: 100%;
+                height: auto;
+
+                border-right: none;
+                border-bottom: 1px solid #1d2435;
+            }
+
+            .nav {
+                display: grid;
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .sidebar-bottom {
+                margin-top: 20px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .user {
+                display: none;
+            }
+
+            .form {
+                flex-direction: column;
+            }
+
+            .btn {
+                height: 48px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+        StudyAI
+    </div>
+
+    <div class="menu-title">
+        Workspace
+    </div>
+
+    <nav class="nav">
+
+        <a href="{{ url_for('dashboard') }}">
+            <span class="nav-icon">⌂</span>
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('ai_study') }}">
+            <span class="nav-icon">🧠</span>
+            AI Assistant
+        </a>
+
+        <a href="{{ url_for('ai_quiz') }}">
+            <span class="nav-icon">✦</span>
+            AI Quiz
+        </a>
+
+        <a href="{{ url_for('flashcards') }}">
+            <span class="nav-icon">▣</span>
+            Flashcards
+        </a>
+
+        <a href="{{ url_for('analytics') }}">
+            <span class="nav-icon">◈</span>
+            Analytics
+        </a>
+
+        <a href="{{ url_for('subjects') }}" class="active">
+            <span class="nav-icon">📚</span>
+            Subjects
+        </a>
+
+        <a href="{{ url_for('notes') }}">
+            <span class="nav-icon">📝</span>
+            My Notes
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <nav class="nav">
+
+            <a href="{{ url_for('logout') }}" class="logout">
+                <span class="nav-icon">↪</span>
+                Logout
+            </a>
+
+        </nav>
+
+    </div>
+
+</aside>
+
+
+<!-- ================= MAIN ================= -->
+
+<main class="main">
+
+    <div class="topbar">
+
+        <div>
+
+            <h1 class="page-title">
+                Subjects
+            </h1>
+
+            <p class="page-subtitle">
+                Organize your learning and manage your study subjects.
+            </p>
+
+        </div>
+
+        <div class="user">
+
+            <div class="avatar">
+                {{ session.get("user_name", "S")[0]|upper }}
+            </div>
+
+            <div>
+                <strong>
+                    {{ session.get("user_name", "Student") }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= ADD SUBJECT ================= -->
+
+    <section class="add-card">
+
+        <div class="card-title">
+            Add a new subject
+        </div>
+
+        <div class="card-description">
+            Create subjects to organize your notes, quizzes and study progress.
+        </div>
+
+        <form
+            action="{{ url_for('subjects') }}"
+            method="POST"
+            class="form"
+        >
+
+            <input
+                type="text"
+                name="name"
+                class="input"
+                placeholder="Example: Data Structures"
+                required
+                maxlength="100"
+                autocomplete="off"
+            >
+
+            <button type="submit" class="btn">
+                + Add Subject
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- ================= SUBJECT LIST ================= -->
+
+    <div class="section-header">
+
+        <div class="section-title">
+            Your Subjects
+        </div>
+
+        <div class="subject-count">
+            {{ subjects|length }} subject{% if subjects|length != 1 %}s{% endif %}
+        </div>
+
+    </div>
+
+
+    {% if subjects %}
+
+        <div class="subjects-grid">
+
+            {% for subject in subjects %}
+
+                <div class="subject-card">
+
+                    <div class="subject-icon">
+                        📚
+                    </div>
+
+                    <div class="subject-name">
+                        {{ subject["name"] }}
+                    </div>
+
+                    <div class="subject-info">
+                        Subject {{ loop.index }}
+                    </div>
+
+                    <form
+                        action="{{ url_for('delete_subject', subject_id=subject['id']) }}"
+                        method="POST"
+                        onsubmit="return confirm('Delete this subject?');"
+                    >
+
+                        <button
+                            type="submit"
+                            class="delete-btn"
+                            title="Delete subject"
+                        >
+                            🗑
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <div class="empty-icon">
+                📚
+            </div>
+
+            <h3>
+                No subjects yet
+            </h3>
+
+            <p>
+                Add your first subject above to start organizing your studies.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

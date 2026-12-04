@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Little Greeting</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #25324a;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #e8f3ff, #f7eaff 55%, #fff4e8);
+    }
+    main {
+      width: min(100%, 560px);
+      padding: 56px 36px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(61, 72, 112, 0.14);
+    }
+    .sun { font-size: 3.5rem; }
+    h1 { margin: 16px 0 12px; font-size: clamp(2rem, 7vw, 3rem); }
+    p { margin: 0; color: #65718a; font-size: 1.1rem; line-height: 1.7; }
+    .hello { margin-top: 28px; padding: 12px 22px; border: 0; border-radius: 999px; color: white; background: #6e69d8; font: inherit; font-weight: 650; cursor: pointer; }
+    .hello:hover { background: #5954c4; }
+    #extra { min-height: 1.7em; margin-top: 18px; color: #5954c4; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="sun" aria-hidden="true">☀️</div>
+    <h1>Hello, there!</h1>
+    <p>Welcome. We’re glad you’re here.<br>Wishing you a bright and wonderful day!</p>
+    <button class="hello" type="button" onclick="sayHello()">Send a little cheer</button>
+    <div id="extra" aria-live="polite"></div>
+  </main>
+  <script>
+    function sayHello() {
+      document.getElementById('extra').textContent = 'You’ve got this. Make today a good one! ✨';
+    }
+  </script>
+</body>
+</html>
